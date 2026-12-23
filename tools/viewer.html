@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Translated pages</title>
+<style>
+:root{color-scheme:dark;--bg:#15161a;--bar:#1f2127;--ln:#343741;--tx:#eceef2;--mu:#a3a8b4;--ac:#f2b84b}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--ln)}
+button,select{font:inherit;color:var(--tx);background:#2a2d35;border:1px solid var(--ln);border-radius:6px;padding:6px 11px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--mu)}button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#1b1400}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.sp{flex:1}main{flex:1;display:flex;min-height:0}#stage{flex:1;overflow:auto;min-width:0;padding:12px}
+#in{display:flex;gap:12px;width:max-content;min-width:100%;justify-content:center}figure{margin:0}figcaption{color:var(--mu);font-size:13px;padding-bottom:4px}
+img{display:block}.cmp{position:relative;touch-action:pan-y;cursor:ew-resize;user-select:none}.cmp .top{position:absolute;inset:0}.cmp .bar{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--ac);pointer-events:none}
+aside{width:380px;overflow:auto;border-left:1px solid var(--ln);padding:12px 16px}aside[hidden]{display:none}aside h2{font-size:15px;margin:0 0 8px}aside div{padding:9px 0;border-top:1px solid var(--ln)}aside p{margin:0}aside .en{color:var(--mu);font-size:13px;margin-top:3px}
+#th{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--bar);border-top:1px solid var(--ln)}#th button{flex:none;padding:3px;min-height:0;font-size:12px;color:var(--mu)}#th img{height:74px}#th button[aria-current]{border-color:var(--ac);color:var(--ac)}
+@media(max-width:760px){main{flex-direction:column}aside{width:auto;max-height:42%;border-left:0;border-top:1px solid var(--ln)}#stage{padding:6px}#th img{height:50px}.sp{display:none}}
+</style>
+<header><button id="pv" aria-label="Previous page">←</button><select id="sel" aria-label="Page"></select><button id="nx" aria-label="Next page">→</button>
+<div class="seg" id="mode"><button data-m="fr">__TARGET__</button><button data-m="en">__SOURCE__</button><button data-m="side">Side by side</button><button data-m="slide">Slider</button></div>
+<div class="seg" id="zoom"><button data-z="page">Fit page</button><button data-z="width">Fit width</button><button data-z="full">100%</button></div><span class="sp"></span><button id="txt">Script</button></header>
+<main><div id="stage" tabindex="0" aria-label="Page"><div id="in"></div></div><aside id="scr" hidden></aside></main><nav id="th" aria-label="All pages"></nav>
+<script>
+const D=/*DATA*/;const $=s=>document.querySelector(s);let i=0,mode=innerWidth<760?'fr':'side',zoom=innerWidth<760?'width':'page',script=false,cut=50;
+const mk=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+D.forEach((p,n)=>{$('#sel').append(mk('option',{value:n,textContent:p.name}));const b=mk('button',{onclick:()=>go(n),title:p.name},mk('img',{src:p.th,alt:''}),mk('span',{textContent:p.short}));$('#th').append(b)});
+function dims(p,n){const s=$('#stage'),W=s.clientWidth-(innerWidth<760?12:24)-(n-1)*12,H=s.clientHeight-(innerWidth<760?12:24)-22;let w=W/n;if(zoom==='page')w=Math.min(w,H*p.w/p.h);if(zoom==='full')w=p.w;return[Math.floor(w),Math.floor(w*p.h/p.w)]}
+function draw(){const p=D[i],n=mode==='side'?2:1,[w,h]=dims(p,n),im=(l)=>mk('img',{src:p[l],width:w,height:h,alt:(l==='fr'?'__TARGET__':'__SOURCE__')+' version of '+p.name,draggable:false}),fig=l=>mk('figure',{},mk('figcaption',{textContent:l==='fr'?'__TARGET__ (translated)':'__SOURCE__ (original)'}),im(l)),box=$('#in');box.replaceChildren();
+ if(mode==='side')box.append(fig('en'),fig('fr'));else if(mode!=='slide')box.append(fig(mode));else{const t=im('fr');t.className='top';const bar=mk('span',{className:'bar'}),c=mk('div',{className:'cmp'},im('en'),t,bar);const set=()=>{t.style.clipPath=`inset(0 0 0 ${cut}%)`;bar.style.left=cut+'%'};const mv=e=>{const r=c.getBoundingClientRect();cut=Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100));set()};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);mv(e)};c.onpointermove=e=>{if(e.buttons)mv(e)};set();box.append(mk('figure',{},mk('figcaption',{textContent:'← __SOURCE__ | __TARGET__ →  (drag the line)'}),c))}
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));document.querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===zoom));$('#txt').setAttribute('aria-pressed',script)}
+function all(){const p=D[i];$('#sel').value=i;$('#pv').disabled=!i;$('#nx').disabled=i===D.length-1;[...$('#th').children].forEach((b,n)=>{if(n===i){b.setAttribute('aria-current','page');b.scrollIntoView({block:'nearest',inline:'center'})}else b.removeAttribute('aria-current')});
+ $('#scr').hidden=!script;$('#scr').replaceChildren(mk('h2',{textContent:p.name}),...(p.text.length?[]:[mk('p',{textContent:'No text list for this page.'})]),...p.text.map(([e,f])=>mk('div',{},mk('p',{textContent:f}),mk('p',{className:'en',textContent:e}))));$('#stage').scrollTo(0,0);draw()}
+function go(n){if(n<0||n>=D.length)return;i=n;history.replaceState(null,'','#'+D[i].id);all()}
+const setM=m=>{mode=m;draw()};
+$('#pv').onclick=()=>go(i-1);$('#nx').onclick=()=>go(i+1);$('#sel').onchange=e=>go(+e.target.value);$('#txt').onclick=()=>{script=!script;$('#scr').hidden=!script;draw()};
+$('#mode').onclick=e=>e.target.dataset.m&&setM(e.target.dataset.m);$('#zoom').onclick=e=>{if(e.target.dataset.z){zoom=e.target.dataset.z;draw()}};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')e.preventDefault(),go(i+1);if(e.key==='ArrowLeft')e.preventDefault(),go(i-1);const m={f:'fr',e:'en',b:'side',s:'slide'}[e.key.toLowerCase()];if(m)setM(m);if(e.key.toLowerCase()==='t')$('#txt').click()});
+addEventListener('resize',draw);const jump=()=>{const n=D.findIndex(p=>'#'+p.id===location.hash);if(n>=0&&n!==i){i=n;all()}};addEventListener('hashchange',jump);i=Math.max(0,D.findIndex(p=>'#'+p.id===location.hash));all();
+</script></html>

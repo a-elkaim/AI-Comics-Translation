@@ -1,0 +1,15 @@
+# Never commit comics, text taken from them, or fonts
+*.cbz
+*.cbr
+*.zip
+*.rar
+*.ttf
+*.otf
+/config.json
+/corrections.json
+/English/
+/French/
+/Hybrid/
+/Translation/
+/comparison_report/
+__pycache__/

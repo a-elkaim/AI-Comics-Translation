@@ -1,0 +1,15 @@
+{
+  "source": {"folder": "English", "language": "English", "tag": "EN"},
+  "target": {"folder": "French", "language": "French", "tag": "FR", "iso": "fr"},
+  "keep_covers": true,
+  "keep_source": [],
+  "reasons": [],
+  "replace": [],
+  "supplements": [],
+  "fonts": {
+    "dialogue": {"regular": "Translation/fonts/ComicNeue-Bold.ttf", "bold": "Translation/fonts/ComicNeue-BoldItalic.ttf"},
+    "title": {"regular": "Translation/fonts/LeagueGothic.ttf", "axes": [100], "width": 0.91},
+    "serif": {"regular": "Translation/fonts/CormorantSC-Medium.ttf", "width": 1.45},
+    "fallback": {"regular": "Translation/fonts/ComicNeue-Bold.ttf", "bold": "Translation/fonts/ComicNeue-BoldItalic.ttf"}
+  }
+}
